@@ -1,8 +1,8 @@
 diff --git a/windmill-worker/src/python_versions.rs b/windmill-worker/src/python_versions.rs
-index 3d71e9f9ec..c9166b52c6 100644
+index 11674ef..4883e03 100644
 --- a/windmill-worker/src/python_versions.rs
 +++ b/windmill-worker/src/python_versions.rs
-@@ -326,6 +326,7 @@ impl PyV {
+@@ -281,6 +281,7 @@ impl PyV {
      }
  
      pub async fn list_available_python_versions() -> Vec<Self> {
@@ -10,7 +10,7 @@ index 3d71e9f9ec..c9166b52c6 100644
          match Self::list_available_python_versions_inner().await {
              Ok(pyvs) => pyvs,
              Err(e) => {
-@@ -591,6 +592,10 @@ impl PyV {
+@@ -507,6 +508,10 @@ impl PyV {
          w_id: &str,
          occupancy_metrics: &mut Option<&mut OccupancyMetrics>,
      ) -> error::Result<()> {
@@ -21,17 +21,25 @@ index 3d71e9f9ec..c9166b52c6 100644
          let v = self.to_string();
          append_logs(job_id, w_id, format!("\nINSTALLING PYTHON ({})", v), conn).await;
          // Create dirs for newly installed python
-@@ -695,11 +700,11 @@ impl PyV {
+@@ -536,7 +541,7 @@ impl PyV {
+                 "python",
+                 "install",
+                 &v,
+-                "--python-preference=only-managed",
++                "--python-preference=only-system",
+                 "--no-bin",
+                 // Compile the runtime's stdlib to bytecode at install time. The
+                 // runtime is mounted read-only into the job nsjail, so without
+@@ -676,10 +681,10 @@ impl PyV {
                  "find",
                  &self.to_string(),
                  "--system",
 -                "--python-preference=only-managed",
 +                "--python-preference=only-system",
              ])
-             .envs([
-                 ("UV_PYTHON_INSTALL_DIR", PY_INSTALL_DIR),
--                ("UV_PYTHON_PREFERENCE", "only-managed"),
-+                ("UV_PYTHON_PREFERENCE", "only-system"),
-             ])
+             .env("UV_PYTHON_INSTALL_DIR", &*PY_INSTALL_DIR)
+-            .env("UV_PYTHON_PREFERENCE", "only-managed")
++            .env("UV_PYTHON_PREFERENCE", "only-system")
+             .env("UV_CACHE_DIR", &*UV_CACHE_DIR)
              // .stdout(Stdio::piped())
              .stderr(Stdio::piped())
